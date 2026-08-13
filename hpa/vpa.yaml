@@ -1,0 +1,32 @@
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+
+metadata:
+  name: deployment1-vpa
+
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: deployment1
+
+  updatePolicy:
+    updateMode: Recreate
+
+  resourcePolicy:
+    containerPolicies:
+      - containerName: app1
+
+        minAllowed:
+          cpu: 50m
+          memory: 50Mi
+
+        maxAllowed:
+          cpu: 500m
+          memory: 500Mi
+
+        controlledResources:
+          - cpu
+          - memory
+
+        controlledValues: RequestsAndLimits / RequestsOnly

@@ -1,0 +1,86 @@
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: deployment-hpa
+
+spec:
+# this is related to deployment 
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: deployment-hpa
+
+  minReplicas: 3
+  maxReplicas: 10
+
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50 # percentage 
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: deployment1-hpa
+
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: deployment1
+
+  minReplicas: 3
+  maxReplicas: 10
+
+  metrics:
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: app-container
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+    - type: Pods
+      pods:
+        metric:
+          name: requests_per_second
+        target:
+          type: AverageValue
+          averageValue: "100"
+
+    - type: Object
+      object:
+        describedObject:
+          apiVersion: networking.k8s.io/v1
+          kind: Ingress
+          name: my-ingress
+
+        metric:
+          name: requests_per_second
+
+        target:
+          type: Value
+          value: "100"
+
+    - type: External
+      external:
+        metric:
+          name: queue_messages
+        target:
+          type: AverageValue
+          averageValue: "100"

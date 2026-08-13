@@ -1,0 +1,16 @@
+# adding a resource quota to a ns
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: rq-01
+  namespace: dev
+spec:
+  hard: 
+    pods: "4"
+    requests.cpu: "0.5"
+    requests.memory: "500M"
+    limits.cpu: "1"
+    limits.memory: "600M"
+    count/deployments.apps: "4"
+    replicationcontrollers: "5"

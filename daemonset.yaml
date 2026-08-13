@@ -1,0 +1,19 @@
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ds-01
+spec:
+  selector:
+    matchLabels:
+      app: monitoring
+  template:
+    metadata:
+      labels:
+        app: monitoring
+    spec:
+      containers: 
+      - name: monitoring  
+        image: nginx:latest
+      # nodeSelector: 
+      #   Drive: ssd

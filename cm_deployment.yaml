@@ -1,0 +1,61 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: deployment2
+    namespace: aditya
+    labels:
+        env: test
+spec:
+    replicas: 2 
+    selector: 
+        matchLabels:
+            app: app2
+    template:
+            metadata:
+              labels:
+                env: test
+                app: app2
+            spec: 
+                containers:
+                    - name: app2
+                      image: nginx:latest
+                      ports:
+                        - containerPort: 80
+                          protocol: TCP
+                      env:
+                      # 1. config map via env ( selected keys )
+                      - name: PLAYER_NAME
+                        valueFrom:
+                          configMapKeyRef:
+                            name: game-config # name of the config map 
+                            key: player_name
+                      # 2. config map via env ( all keys )
+                      envFrom:
+                      - configMapRef:
+                          name: game-config
+                      - configMapRef:
+                          name: env-config
+                          
+                      volumeMounts:
+                        - name: cm-volume
+                          mountPath: "/config"
+                          readOnly: true
+                        - name: env-volume
+                          mountPath: "/config/aditya"
+                          readOnly: true
+
+                #  3. create a volume block idented to containers block 
+                volumes:
+                  - name: cm-volume
+                    configMap:
+                      name: game-config
+                      items:  
+                        - key: "game.properties"
+                          path: "game.properties"
+                        - key: "mp_properties" # this needs to be same as cm
+                          path: "mp.properties" # this is what will get created in pod 
+                # 4. This is also a way of mounting whole cm as volume each key will become a file
+                  - name: env-volume
+                    configMap:  
+                      name: env-config

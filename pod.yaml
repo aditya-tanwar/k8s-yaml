@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: example-pod-pvc
+spec:
+  containers:
+  - name: demo
+    image: nginx:latest
+    volumeMounts:
+      - mountPath: /app/uploads
+        name: empty-volume
+      - mountPath: app/pvc-mount
+        name: pvc-volume
+
+  volumes:  
+  # - name: hostpath-volume
+  #   hostPath:
+  #     path:  ~/WORK/Code-Work/vcluster/test
+  #     type: DirectoryOrCreate
+  - name: empty-volume
+    # this takes space from the host and only exists till pod
+    emptyDir:
+      sizeLimit: 1Gi
+      # if you want to store the data in memory rather than host ( disk ) - useful for caching and fast access 
+      medium: Memory
+  # using the sc , pv and pvc concept
+  - name: pvc-volume
+    persistentVolumeClaim:
+      claimName: pvc-01

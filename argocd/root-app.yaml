@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root-app                # Root application name
+  namespace: argocd             # Always in ArgoCD namespace
+spec:
+  project: default              # Can also assign to a Project if needed
+  source:
+    repoURL: https://github.com/LondheShubham153/argocd-demos.git   # Repo containing child apps
+    targetRevision: main        # Git branch to track
+    path: app_of_apps/apps
+  destination: 
+    server: https://kubernetes.default.svc
+    namespace: app-of-apps  # Path where child app manifests are stored          
+  syncPolicy:
+    automated:
+      prune: true                 # Prune removed child apps
+      selfHeal: true              # Auto-fix drift

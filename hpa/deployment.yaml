@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-hpa
+  labels: 
+    type: deployment-hpa
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: app1
+
+  template:
+    metadata:
+      labels:
+        app: app1
+
+    spec:
+      containers:
+        - name: app1
+          image: nginx:latest
+
+          ports:
+            - containerPort: 80
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "100Mi"
+            limits:
+              cpu: "200m"
+              memory: "150Mi"

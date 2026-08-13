@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app1
+  namespace: aditya
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$
+    # these are basically required for aws to work
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:...
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+spec:
+  ingressClassName: nginx
+  # this block is for the certificate // this block is only needed for ngninx not required in aws 
+  tls:
+    - hosts: 
+      - app1.localtest.me
+      secretName: app1-tls
+
+  rules:
+    - host: app1.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: my-service-a
+                port:
+                  number: 80
+    - host: app2.localtest.me
+      http:
+        paths:
+          - path: /app2(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: my-service-b
+                port:
+                  number: 80

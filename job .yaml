@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-test
+spec:
+  backoffLimit: 3 # number of retries
+  template:
+    spec:
+      containers:
+        - name: c1
+          image:
+          command: ["1", "2"]
+      restartPolicy: Never

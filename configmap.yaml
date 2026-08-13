@@ -1,0 +1,30 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: game-config 
+  namespace: aditya
+data:
+    # immutable: true # if this is added you cannot update the config map once created , need to recreate it by deleteing 
+    player_name: "aditya"
+    player_uid: "123456"
+    mp_properties_file_name: "mp_properties"
+    game.properties: |
+      enemy.types=monsters
+      player.max=20
+    mp_properties: |
+      weapon.used=m4
+      weapon.delay=4s
+      weapon.mag=extended
+
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: env-config
+  namespace: aditya
+data:
+  NAME: "aditya"
+  AGE: "32"
+  RELIGION: "HINDU"

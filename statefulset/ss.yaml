@@ -1,0 +1,100 @@
+# ============================================================
+# 1. Headless Service
+# ============================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-headless-svc
+spec:
+  clusterIP: None # because its headless
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+
+---
+# ============================================================
+# 2. Shared PVC
+# ============================================================
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shared-storage
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: local-path
+
+---
+# ============================================================
+# 3. StatefulSet
+# ============================================================
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web-ss
+  labels:
+    type: StatefulSet
+
+
+spec:
+  serviceName: web # name of the headless svc that controls net identity of the pods
+
+  replicas: 3
+
+  selector: # what this stateful set will be managing
+    matchLabels:
+      app: web
+
+  template:
+    metadata:
+      labels: # for the pods
+        app: web
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+
+          volumeMounts:
+            # ------------------------------------------
+            # Shared storage
+            # Every pod mounts the SAME PVC
+            # ------------------------------------------
+            - name: shared-storage
+              mountPath: /shared
+
+            # ------------------------------------------
+            # Dedicated storage
+            # Every pod gets its OWN PVC
+            # ------------------------------------------
+            - name: dedicated-storage
+              mountPath: /dedicated
+
+      volumes: # if this volume is identated to containers then - shared storage 
+
+        # Shared volume
+        - name: shared-storage
+          persistentVolumeClaim:
+            claimName: shared-storage
+
+  # ==========================================================
+  # Dedicated PVC
+  # StatefulSet automatically creates one PVC per pod
+  # ==========================================================
+  volumeClaimTemplates: # identated to template - dedicated storage 
+    - metadata:
+        name: dedicated-storage
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 2Gi
+        storageClassName: local-path

@@ -1,0 +1,64 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: probe-deploy
+    labels:
+        type: deployment-with-probe
+spec:
+    replicas: 3
+    selector: 
+        matchLabels:
+            app: testing
+    template:
+            metadata:
+              labels:
+                app: testing
+            spec: 
+                containers:
+                    - name: app1
+                      image: nginx:latest
+                      ports:
+                        - containerPort: 80
+                          protocol: TCP
+                      # these quotas are must for requirements and limits object as well
+                      resources:
+                        requests:
+                            cpu: "100m"
+                            memory: "100Mi"
+                        limits:
+                            cpu: "200m"
+                            memory: "150Mi"
+                      startupProbe: # has my pod started yet ? STARTING --> START
+                        httpGet:
+                          path: / 
+                          port: 80
+                          periodSeconds: 5
+                          failureThreshold: 30
+                      readinessProbe: # can i send traffic to this app/ pod ?? NO --> YES
+                        httpGet:
+                          path: /
+                          port: 80
+                          periodSeconds: 5
+                          failureThreshold: 3
+                          initialDelaySeconds: 10
+                      livenessProbe: # is my app alive ?? DEAD/BROKEN --> RESTART
+                      # httpGet
+                        httpGet:
+                          path: /
+                          port: 80
+                      # tcpSocket
+                        tcpSocket:
+                          port: 8080
+                      # exec 
+                        exec:
+                          command:
+                            - cat
+                            - abc.txt
+                      # grpc
+                        grpc:
+                          port: 50051 # if app is exposing gRPC health checks
+                        initialDelaySeconds: 10
+                        periodSeconds: 5
+                        failureThreshold: 3
+
