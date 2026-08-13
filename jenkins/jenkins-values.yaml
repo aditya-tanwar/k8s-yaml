@@ -1,0 +1,26 @@
+controller:
+  serviceType: ClusterIP
+
+  servicePort: 8080
+  serviceAccount:
+  create: true
+  name: jenkins
+
+  persistence:
+    enabled: true
+    storageClass: local-path
+    size: 8Gi
+
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 1
+      memory: 2Gi
+
+  installPlugins:
+    - kubernetes
+    - workflow-aggregator
+    - git
+    - configuration-as-code
