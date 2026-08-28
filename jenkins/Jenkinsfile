@@ -1,0 +1,83 @@
+pipeline {
+    agent {
+        label 'linux-k8s'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Starting Jenkins pipeline'
+                sh 'pwd'
+            }
+        }
+
+        stage('Environment') {
+            steps {
+                sh '''
+                    echo "Running inside:"
+                    hostname
+                    echo "User:"
+                    whoami
+                    echo "Kernel:"
+                    uname -a
+                '''
+            }
+        }
+
+        stage('Install Tools') {
+            steps {
+                sh '''
+                    apk update
+                    apk add --no-cache curl
+                    curl --version
+                '''
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    echo "Building application..."
+                    mkdir -p build
+                    echo "Hello Jenkins" > build/app.txt
+                    cat build/app.txt
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '''
+                    echo "Running tests..."
+                    test -f build/app.txt
+                    grep "Hello Jenkins" build/app.txt
+                    echo "Tests passed!"
+                '''
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                    echo "Deploying application..."
+                    echo "Application deployed successfully!"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed!'
+        }
+
+        always {
+            echo 'Pipeline finished.'
+        }
+    }
+}

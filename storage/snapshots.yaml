@@ -1,0 +1,75 @@
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata: 
+  name: demo-snapshot
+spec:
+  volumeSnapshotClassname: Longhorn
+  source:
+    persistentVolumeclaimName: pvc1
+
+
+---
+apiVersion: v1
+kind: persistentVolumeclaimName
+metadata:
+  name:
+  namespace:
+spec:
+  storageClassname: 
+  accessModes:
+    - ReadWriteOnxe 
+  resources:
+    requests:
+      storage: 1Gi
+  dataSource:
+    name: demo-Snapshot
+    kind: volumeSnapshot 
+    apigroup: snapshot.storage.k8s.io
+
+
+# making the snapshot as cron job
+
+apiversion: batch/v1
+kind: CronJob
+metadata:
+  name: 
+  namespace:
+spec:
+  schedule: "*/5 * * * * "
+  jobTemplate:
+    spec:
+      template":
+        spec:
+          secrviceAccountName: snapshot-secrviceAccountN # this should have permissions to create the snapshots 
+          restartpolicy: Never
+          containers:
+            - name:
+              image:
+              command:
+                - /bin/sh 
+                - -c 
+                - | 
+                TIMESTAMP=$(date +%Ym%d-%H%M)
+                kubectl apply -f - <<EOF 
+                apiVersion: snapshot.storage.k8s.io/v1
+                kind: VolumeSnapshot
+                metadata: 
+                  generateName: demo-snapshot-
+                # if you want timestamps 
+                  name: demo-snapshot-#TIMESTAMP
+                spec:
+                  volumeSnapshotClassname: Longhorn
+                  source:
+                    persistentVolumeclaimName: pvc1
+                EOF
+
+
+# volumesnapshotclass
+
+
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: longhorn
+driver: driver.longhorn.io
+deletionPolicy: Delete

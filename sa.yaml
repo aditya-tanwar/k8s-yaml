@@ -1,0 +1,33 @@
+
+#---- sa creation 
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: test-sa 
+  namespace: default 
+
+#----- pod 
+---
+apiVersion: v1
+kind: Pod 
+metadata: 
+  name:
+  namespace:
+  label:
+    key: value 
+spec:
+  serviceAccountName: test-sa
+  containers:
+    - name: test
+      image: nginx:latest
+      command:
+        - sh
+        - -c 
+        - |
+          ls -l /var/run/secrets/kubernetes.io/serviceaccound 
+          cat /var/run/secrets/kubernetes.io/serviceaccount/token
+          sleep 3600
+
+
+  

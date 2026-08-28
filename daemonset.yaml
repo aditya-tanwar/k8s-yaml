@@ -15,5 +15,15 @@ spec:
       containers: 
       - name: monitoring  
         image: nginx:latest
+
+      affinity:
+        nodeAffinity:
+          requiredDurignSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: Drive
+              operator: In 
+              values:
+                - HDD
       # nodeSelector: 
       #   Drive: ssd

@@ -1,0 +1,120 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-affinity-preferred-weight
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/os
+            operator: In
+            values:
+            - linux
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 1
+        preference:
+          matchExpressions:
+          - key: label-1
+            operator: In
+            values:
+            - key-1
+      - weight: 50
+        preference:
+          matchExpressions:
+          - key: label-2
+            operator: In
+            values:
+            - key-2
+  containers:
+  - name: with-node-affinity
+    image: registry.k8s.io/pause:3.8
+
+
+# Suppose the nodes are:
+
+# Node A
+# ──────────────
+# OS = linux
+# label-1 = key-1
+
+
+# Node B
+# ──────────────
+# OS = linux
+# label-2 = key-2
+
+
+# Node C
+# ──────────────
+# OS = linux
+# label-1 = key-1
+# label-2 = key-2
+
+
+# Node D
+# ──────────────
+# OS = windows
+# label-2 = key-2
+# Step 1 — Required rule
+
+# Only Linux:
+
+# Node A → Linux    ✅
+# Node B → Linux    ✅
+# Node C → Linux    ✅
+# Node D → Windows  ❌
+
+# Node D is completely eliminated.
+
+# Step 2 — Preferred rules
+
+# Now Kubernetes scores the remaining nodes.
+
+# Node A
+
+# Matches:
+
+# label-1
+
+# So:
+
+# score = 1
+# Node B
+
+# Matches:
+
+# label-2
+
+# So:
+
+# score = 50
+# Node C
+
+# Matches both:
+
+# label-1 → +1
+# label-2 → +50
+
+# Total:
+
+# score = 51
+
+# So conceptually:
+
+# Node A →  1
+# Node B → 50
+# Node C → 51
+
+# Kubernetes prefers Node C.
+
+#               Scheduler
+#                   │
+#        ┌──────────┼──────────┐
+#        ▼          ▼          ▼
+#     Node A      Node B     Node C
+#       +1          +50        +51
+#                              ▲
+#                              │
+#                          Preferred
