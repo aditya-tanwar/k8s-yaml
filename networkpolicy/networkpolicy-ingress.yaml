@@ -1,0 +1,74 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend-policy
+  namespace: nsa
+
+spec:
+  # Apply this policy to backend Pods
+  podSelector:
+    matchLabels:
+      app: backend
+
+  policyTypes:
+    - Ingress
+
+  ingress:
+
+    # =====================================================
+    # OR #1: podSelector
+    # =====================================================
+    # Allow frontend Pods from the SAME namespace
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: 80
+
+    # =====================================================
+    # OR #2: namespaceSelector
+    # =====================================================
+    # Allow traffic from ANY Pod inside namespaces
+    # having environment=frontend
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              environment: frontend
+      ports:
+        - protocol: TCP
+          port: 80
+
+    # =====================================================
+    # OR #3: ipBlock
+    # =====================================================
+    # Allow traffic from this IP range
+    - from:
+        - ipBlock:
+            cidr: 10.10.0.0/16
+      ports:
+        - protocol: TCP
+          port: 80
+
+    # =====================================================
+    # AND example
+    # =====================================================
+    # BOTH conditions must be true:
+    #
+    # Namespace must have:
+    #   environment=production
+    #
+    # AND Pod must have:
+    #   app=frontend
+    #
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              environment: production
+          podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: 80
