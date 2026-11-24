@@ -1,10 +1,16 @@
 controller:
   serviceType: ClusterIP
-
   servicePort: 8080
+
+  # Admin credentials come from a pre-created Secret (see jenkins-secure-password.md)
+  admin:
+    existingSecret: jenkins-admin-creds
+    userKey: jenkins-admin-user
+    passwordKey: jenkins-admin-password
+
   serviceAccount:
-  create: true
-  name: jenkins
+    create: true
+    name: jenkins
 
   persistence:
     enabled: true
@@ -24,3 +30,58 @@ controller:
     - workflow-aggregator
     - git
     - configuration-as-code
+
+  # Cloud-level settings (cloud "kubernetes", controller in namespace jenkins)
+  JCasC:
+    defaultConfig: true
+
+# Pod template 1: default-jnlp  (label: default-jnlp)
+agent:
+  enabled: true
+  namespace: jenkins-workers
+  podName: default-jnlp
+  customJenkinsLabels:
+    - default-jnlp
+  image:
+    repository: jenkins/inbound-agent
+    tag: 3385.vf1123fb_515da_-1
+  workingDir: /home/jenkins/agent
+  connectTimeout: 100
+  resources:
+    requests:
+      cpu: 512m
+      memory: 512Mi
+    limits:
+      cpu: 512m
+      memory: 512Mi
+
+additionalAgents:
+  # Pod template 2: agent-builder  (label: agent-builder, inherits default-jnlp)
+  agent-builder:
+    podName: agent-builder
+    customJenkinsLabels:
+      - agent-builder
+    inheritFrom: default-jnlp
+    namespace: jenkins-workers
+    sideContainerName: podman
+    image:
+      repository: quay.io/podman/stable
+      tag: latest
+    command: sleep
+    args: "9999999"
+    connectTimeout: 1000
+    resources: {}
+
+  # Pod template 3: devops-agent  (label: devops-agent)
+  # The UI template had no container image saved, so this is a placeholder.
+  devops-agent:
+    podName: devops-agent
+    customJenkinsLabels:
+      - devops-agent
+    namespace: jenkins-workers
+    sideContainerName: devops-agent
+    image:
+      repository: jenkins/inbound-agent   # TODO: replace with your devops tools image
+      tag: 3385.vf1123fb_515da_-1
+    connectTimeout: 1000
+    resources: {}
