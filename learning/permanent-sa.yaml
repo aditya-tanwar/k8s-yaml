@@ -1,0 +1,59 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: perm-sa
+  namespace: learning
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  namespace: learning
+  name: sa-token
+  annotations:
+    kubernetes.io/service-account.name: perm-sa
+type: kubernetes.io/service-account-token
+
+# role creation 
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sa-test-role
+  namespace: learning
+rules:
+- apiGroups: [ "" ]
+  resources: [ "pods", "services" ]
+  verbs: [ "get", "list", "watch", "create" ]
+
+# binding the role 
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: perm-sa-test-binding
+  namespace: learning
+subjects:
+- kind: ServiceAccount
+  name: perm-sa
+  namespace: learning
+roleRef:
+  kind: Role
+  name: sa-test-role
+  apiGroup: rbac.authorization.k8s.io
+
+# creation of pod   
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: perm-sa-token-test
+  namespace: learning
+spec:
+  serviceAccount: perm-sa
+  containers:
+  - image: nginx:latest
+    name: test-sa-pod
+    ports:
+    - containerPort: 80
+      protocol: TCP

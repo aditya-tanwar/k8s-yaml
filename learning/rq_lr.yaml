@@ -1,0 +1,29 @@
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: rq01
+  namespace: learning
+spec:
+  hard:
+    pods: "2"
+    limits.memory: "200Mi"
+    limits.cpu: "200m"
+    configmaps: "2"
+    secrets: "2"
+    count/deployment.apps: "2"
+---
+apiVersion: v1
+kind: LimitRange # limits
+metadata:
+  name: lr01
+  namespace: learning
+spec:
+  limits:
+  - type: Pod
+    min:
+      cpu: "50m"
+      memory: "50Mi"
+    max:
+      cpu: "150m"
+      memory: "150Mi"
