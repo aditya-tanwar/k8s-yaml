@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp
+  namespace: learning
+  labels:
+    app.kubernetes.io/name: myapp
+spec:
+  containers:
+  - name: myapp
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+    volumeMounts:
+    - name: hostpath-vol01
+      mountPath: /app/uploads # this is the path inside the pod
+    - name: emptydir
+      mountPath: /var/cache/data
+
+  volumes:
+  - name: hostpath-vol01
+    hostPath:
+      # this is like sort of shared dir just like docker mount points
+      path: var/uploads # this is the path on host
+      type: DirectoryOrCreate
+  - name: emptydir
+    emptyDir:
+      # these are the temp storage dies with pod 
+      medium: Memory
+      sizeLimit: 1Gi

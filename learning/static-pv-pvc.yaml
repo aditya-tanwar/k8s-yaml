@@ -1,0 +1,51 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: local-pv-1
+  namespace: learning
+spec:
+  capacity:
+    storage: 2Gi
+  volumeMode: Filesystem
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: "" # this prevents from assigning the default storge classs to pvc 
+  hostPath:
+    path: /mnt/vcluster-data/app1
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+  namespace: learning
+spec:
+  volumeName: local-pv-1 # if this is not specified then automatically it picks up volumes by looking at capacity 
+  storageClassName: "" # this prevents from assigning the default storge classs to pvc 
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+
+# also pv - pvc have 1-to-1 relationship so in static provisionning there are high chances of size wastage if pv is 20Gi and pvc asks for 10Gi 
+# if they are binded then 10Gi left is wasted
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pod
+  namespace: learning
+spec:
+  containers:
+  - name: test-app
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+      protocol: TCP
+  volumes:
+  - name: pv-basic
+    persistentVolumeClaim:
+      claimName: app-data

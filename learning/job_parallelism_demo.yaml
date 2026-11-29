@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: simple-job
+  namespace: learning
+spec:
+  completions: 4
+  parallelism: 2
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 120
+  template:
+    metadata:
+      labels:
+        app: simple-job
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: runner
+        image: busybox:1.36
+        command:
+        - sh
+        - -c
+        - |
+          echo "Job pod=$HOSTNAME started at $(date -u +%H:%M:%S)"
+          sleep 4
+          echo "Job pod=$HOSTNAME finished at $(date -u +%H:%M:%S)"
