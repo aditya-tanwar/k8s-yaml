@@ -1,0 +1,79 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d1
+  namespace: learning
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 2 # extra temporary pods allowed
+      maxUnavailable: 1 # missing / busy pods allowed
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        env: test
+        app: nginx
+    spec:
+      containers:
+      - name: demo
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+          protocol: TCP
+        # config map via env (selected keys)
+        env:
+        - name: PLAYER_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: cm01
+              key: player_name
+        envFrom:
+        - configMapRef:
+            name: cm01
+        volumeMounts:
+        - name: cm-volume
+          mountPath: "/abc"
+          readOnly: true
+        - name: env-volume
+          mountPath: "/def"
+          readOnly: true
+        resources:
+          requests:
+            memory: "50Mi"
+            cpu: "52m"
+          limits:
+            memory: "100Mi"
+            cpu: "90m"
+      volumes:
+      - name: cm-volume
+        configMap:
+          name: cm01
+          items:
+          - key: "player_name"
+            path: "player_name"
+      - name: env-volume
+        configMap:
+          name: cm01
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm01
+  namespace: learning
+data:
+  player_name: "aditya"
+  player_uid: "123456"
+  mp_properties_file_name: "mp_properties"
+  game.properties: |
+    enemy.types=monsters
+    player.max=20
+  mp_properties: |
+    weapon.used=m4
+    weapon.delay=4s
+    weapon.mag=extended

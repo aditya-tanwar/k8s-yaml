@@ -1,0 +1,40 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d1
+  namespace: learning
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 2 # extra temporary pods allowed 
+      maxUnavailable: 1 # missing / busy pods allowed 
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        env: test
+        app: nginx
+    spec:
+      initContainers:
+      - name: sidecar
+        image: envoy
+        restartPolicy: Always # without this it will be an init container
+
+      containers:
+      - name: demo
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+          protocol: TCP
+        resources:
+          requests:
+            memory: "50Mi"
+            cpu: "52m"
+          limits:
+            memory: "100Mi"
+            cpu: "90m"
